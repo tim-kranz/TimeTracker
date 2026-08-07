@@ -13,4 +13,10 @@ for (const file of [...manifest.files, "loader.example.user.js", "docs/google-ap
 
 const published = await Promise.all(manifest.files.map(file => readFile(file, "utf8")));
 assert(!published.some(source => source.includes("DEIN-SEHR-LANGER-ZUFAELLIGER-TOKEN")), "Token-Platzhalter darf nur im lokalen Loader stehen");
+
+const loader = await readFile("loader.example.user.js", "utf8");
+assert(!/\b(?:eval|Function)\s*\(/.test(loader), "Loader darf wegen der Seiten-CSP keinen Code dynamisch auswerten");
+const requiredFiles = [...loader.matchAll(/^\/\/ @require\s+https:\/\/raw\.githubusercontent\.com\/tim-kranz\/TimeTracker\/main\/(.+)$/gm)]
+    .map(match => match[1]);
+assert.deepEqual(requiredFiles, manifest.files, "@require-Reihenfolge muss dem Manifest entsprechen");
 console.log(`${manifest.files.length + 2} JavaScript-Dateien und das Manifest sind gültig.`);
