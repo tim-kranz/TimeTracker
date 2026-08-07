@@ -1,5 +1,3 @@
-// Aus https://docs.google.com/spreadsheets/d/DEINE_GOOGLE_SHEET_ID/edit
-// wird nur der Teil zwischen /d/ und /edit eingetragen.
 const SPREADSHEET_ID = "DEINE_GOOGLE_SHEET_ID";
 const SHEET_NAME = "Zeiterfassung";
 
