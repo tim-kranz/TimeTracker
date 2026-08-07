@@ -108,7 +108,10 @@ const todoistWindow = {
     location: { pathname: "/app/task/barcelona-planung-6h6fWc586WfCM4cW" },
     getComputedStyle: () => ({ display: "block", visibility: "visible" }),
     TaskTimeTracker: {
-        modules: { buttons: { refresh: () => { refreshCount += 1; } } },
+        modules: { buttons: { refresh: () => {
+            refreshCount += 1;
+            documentFixture.querySelectorAll("[data-ttt-task]").forEach(button => { button.textContent = "▶ Zeit starten"; });
+        } } },
         ready: callback => callback(),
         register(name, module) { this.modules[name] = module; }
     }
@@ -148,4 +151,38 @@ detailsButtons = modal.querySelectorAll("[data-ttt-task]");
 assert.equal(detailsButtons.length, 1, "Beim Aufgabenwechsel muss der alte Button ersetzt werden");
 assert.equal(JSON.parse(detailsButtons[0].dataset.tttTask).taskId, "NewTask99");
 assert.equal(refreshCount, 2);
+
+modal.remove();
+const hiddenModal = new FixtureElement();
+hiddenModal.setAttribute("data-testid", "task-details-modal");
+hiddenModal.setAttribute("aria-hidden", "true");
+const hiddenTitle = new FixtureElement();
+hiddenTitle.setAttribute("data-testid", "task-name");
+hiddenTitle.textContent = "Verdeckte Aufgabe";
+hiddenModal.append(hiddenTitle);
+body.append(hiddenModal);
+
+const currentModal = new FixtureElement();
+currentModal.setAttribute("data-testid", "task-details-modal");
+const currentTitle = new FixtureElement();
+currentTitle.setAttribute("data-testid", "task-name");
+currentTitle.textContent = "Aktueller Todoist-Titel";
+currentModal.append(currentTitle);
+const description = new FixtureElement();
+description.setAttribute("data-testid", "task-description");
+description.setAttribute("class", "task_content");
+description.textContent = "Dieser Beschreibungstext darf nicht als Titel verwendet werden";
+currentModal.append(description);
+body.append(currentModal);
+
+todoistWindow.location.pathname = "/app/task/aktueller-todoist-titel-Current123";
+todoist.scanTaskDetails();
+const actionContainers = currentModal.querySelectorAll("[data-ttt-details-actions]");
+assert.equal(actionContainers.length, 1, "Der aktuelle data-testid-Titel muss genau einen Aktionscontainer erhalten");
+assert.equal(currentModal.children[currentModal.children.indexOf(currentTitle) + 1], actionContainers[0], "Der Aktionscontainer muss direkt nach dem Titel stehen");
+const currentButtons = actionContainers[0].querySelectorAll("[data-ttt-task]");
+assert.equal(currentButtons.length, 1, "Der Aktionscontainer muss genau eine Start-Schaltfläche enthalten");
+assert.equal(currentButtons[0].textContent, "▶ Zeit starten");
+assert.equal(JSON.parse(currentButtons[0].dataset.tttTask).task, "Aktueller Todoist-Titel");
+assert.equal(hiddenModal.querySelectorAll("[data-ttt-details-actions]").length, 0, "Ein verdeckter Dialog darf keine Aktionen erhalten");
 console.log(`${manifest.files.length + 2} JavaScript-Dateien und das Manifest sind gültig.`);

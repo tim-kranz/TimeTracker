@@ -2,6 +2,7 @@
     "use strict";
     const app = global.TaskTimeTracker;
     const taskButtonStyle = "margin-left:8px;padding:3px 7px;border:1px solid currentColor;border-radius:5px;background:transparent;cursor:pointer;font:inherit";
+    const detailTitleSelectors = ['[data-testid="task-name"]', ".task_content"];
 
     function parseTaskIdFromPath(pathname) {
         if (typeof pathname !== "string") return null;
@@ -46,11 +47,13 @@
     }
 
     function scanTaskDetails() {
-        const dialog = document.querySelector('[data-testid="task-details-modal"]');
+        const dialog = [...document.querySelectorAll('[data-testid="task-details-modal"]')].find(isVisible);
         if (!dialog) return;
 
         const taskId = parseTaskIdFromPath(global.location.pathname);
-        const titleElement = [...dialog.querySelectorAll(".task_content")].find(isVisible);
+        const titleElement = detailTitleSelectors
+            .map(selector => [...dialog.querySelectorAll(selector)].find(isVisible))
+            .find(Boolean);
         const task = titleElement?.textContent?.trim() || dialog.getAttribute("aria-label")?.trim();
         if (!taskId || !task || !titleElement) return;
 
