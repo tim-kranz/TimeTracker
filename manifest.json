@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "files": [
+    "src/core.js",
+    "src/storage.js",
+    "src/backend.js",
+    "src/timer.js",
+    "src/ui/buttons.js",
+    "src/ui/timer-widget.js",
+    "src/platforms/todoist.js",
+    "src/platforms/trello.js"
+  ]
+}
